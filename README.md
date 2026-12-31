@@ -20,28 +20,35 @@
 
 - **XOR keystream** — deterministic SHA-256-based keystream XORed with every pixel byte.
 - **Pixel shuffle** — deterministic permutation of pixel positions using a seed.
-- Reversible: decrypt with the same key/seed to recover the original exactly.
+- Decrypt with the same key or seed to recover the RGB pixels exactly.
 - Simple CLI, unit-tested with `pytest`, CI on Python 3.9 – 3.12.
 
 ## Installation
 
+Use Python 3.9 or later. The development install includes pytest.
+
 ```bash
 git clone https://github.com/nikunj-joshi-eth/pixel-cipher.git
 cd pixel-cipher
-python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -e ".[dev]"
+python -m venv .venv
+source .venv/bin/activate  # In PowerShell, use .\.venv\Scripts\Activate.ps1 instead
+python -m pip install -e ".[dev]"
 ```
 
 ## Usage
 
+Use lossless PNG for both outputs. JPEG compression changes pixel values and
+can prevent exact recovery. Both algorithms convert input to RGB, so alpha,
+metadata and original file encoding are not preserved.
+
 ```bash
 # XOR encrypt / decrypt
-pixel-cipher encrypt --algo xor --key "hunter2" -i photo.png -o enc.png
-pixel-cipher decrypt --algo xor --key "hunter2" -i enc.png   -o out.png
+pixel-cipher encrypt --algo xor --key "hunter2" -i assets/sample_original.png -o examples/out_xor.png
+pixel-cipher decrypt --algo xor --key "hunter2" -i examples/out_xor.png -o examples/out_xor_decoded.png
 
 # Pixel shuffle
-pixel-cipher encrypt --algo shuffle --seed 42 -i photo.png -o enc.png
-pixel-cipher decrypt --algo shuffle --seed 42 -i enc.png   -o out.png
+pixel-cipher encrypt --algo shuffle --seed 42 -i assets/sample_original.png -o examples/out_shuffle.png
+pixel-cipher decrypt --algo shuffle --seed 42 -i examples/out_shuffle.png -o examples/out_shuffle_decoded.png
 ```
 
 ## Testing
@@ -70,11 +77,11 @@ pixel-cipher/
 
 ## Security note
 
-This is an educational project. XOR-with-a-keystream is only as strong as the
-keystream's unpredictability, and pixel shuffling preserves the colour
-histogram of the original image (so it leaks statistical structure). Do not
-use this for real secrets — use vetted libraries like `cryptography` or
-`libsodium` instead.
+**For education only. Do not use Pixel Cipher for sensitive images.**
+Reusing an XOR key repeats the keystream. Shuffling preserves the image's
+colour histogram. Neither algorithm detects tampering or warns you about a
+wrong key or seed. For sensitive data, use authenticated encryption from a
+vetted library such as `cryptography` or `libsodium`.
 
 ## License
 
